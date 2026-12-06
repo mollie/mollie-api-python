@@ -46,8 +46,9 @@ class ResponseError(Error):
     status = None
     field = None
     idempotency_key = ""
+    response = None
 
-    def __init__(self, resp=None, idempotency_key=""):
+    def __init__(self, resp=None, idempotency_key="", response=None):
         message = resp["detail"]
         super().__init__(message)
         self.status = resp["status"]
@@ -55,9 +56,10 @@ class ResponseError(Error):
             self.field = resp["field"]
 
         self.idempotency_key = idempotency_key
+        self.response = response
 
     @staticmethod
-    def factory(resp, idempotency_key=""):
+    def factory(resp, idempotency_key="", response=None):
         """Return a ResponseError subclass based on the API payload.
 
         All errors are documented: https://docs.mollie.com/guides/handling-errors#all-possible-status-codes
@@ -65,18 +67,18 @@ class ResponseError(Error):
         """
         status = resp["status"]
         if status == 400:
-            return BadRequestError(resp, idempotency_key=idempotency_key)
+            return BadRequestError(resp, idempotency_key=idempotency_key, response=response)
         elif status == 401:
-            return UnauthorizedError(resp, idempotency_key=idempotency_key)
+            return UnauthorizedError(resp, idempotency_key=idempotency_key, response=response)
         elif status == 404:
-            return NotFoundError(resp, idempotency_key=idempotency_key)
+            return NotFoundError(resp, idempotency_key=idempotency_key, response=response)
         elif status == 409:
-            return ConflictError(resp, idempotency_key=idempotency_key)
+            return ConflictError(resp, idempotency_key=idempotency_key, response=response)
         elif status == 422:
-            return UnprocessableEntityError(resp, idempotency_key=idempotency_key)
+            return UnprocessableEntityError(resp, idempotency_key=idempotency_key, response=response)
         else:
             # generic fallback
-            return ResponseError(resp, idempotency_key=idempotency_key)
+            return ResponseError(resp, idempotency_key=idempotency_key, response=response)
 
     def __reduce__(self):
         """
