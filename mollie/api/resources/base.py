@@ -53,7 +53,7 @@ class ResourceBase:
         if resp.status_code < 200 or resp.status_code > 299:
             if "status" in result and (result["status"] < 200 or result["status"] > 299):
                 # the factory will return the appropriate ResponseError subclass based on the result
-                raise ResponseError.factory(result, idempotency_key)
+                raise ResponseError.factory(result, idempotency_key, response=resp)
             else:
                 raise ResponseHandlingError(
                     "Received HTTP error from Mollie API, but no status in payload "
